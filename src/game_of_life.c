@@ -1,90 +1,75 @@
+#include <ncurses.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <ncurses.h>
-
-#define HEIGHT 25
 #define WIDTH 80
-#define DELAY 10000
+#define HIGH 25
 
-void play_field();
-void update_play_field();
-int logic(int **matix, int n, int m);
-void kill_res_central(int **matrix, int **new_matrix, int x, int y, int n, int m);
-int commands();
+void logic(int **matix, int n, int m);
+
+void kill_res_central(int **matrix, int **new_matrix, int x, int y, int n,
+                      int m);
+void draw(int **matrix, int n, int m);
+
+void commands(int *delay);
+void config(int **matrix,int  n, int  m);
+
+
 
 int main() {
-    initscr(); // Инициализация ncurses, создание окна
-    curs_set(0);
-    noecho();
-    cbreak();
-    keypad(stdscr, TRUE);
-    int delay = DELAY;
+  initscr();
+  curs_set(0);
+  noecho();
+  nodelay(stdscr, TRUE);
+//   timeout(1);
 
-    // Тут будет чтение клавиш управления
+  int n = HIGH, m = WIDTH, delay = 200;
+  int **matrix = malloc(n * sizeof(int *));
+  int *values = calloc(m * n, sizeof(int));
+  for (int i = 0; i < n; i++) {
+    matrix[i] = values + m * i;
+  }
+
+  config(matrix, n, m);
+
+//   matrix[5][25] = 1;
+//   matrix[5][26] = 1;
+//   matrix[6][25] = 1;
+//   matrix[5][26] = 1;
+//   matrix[5][35] = 1;
+//   matrix[6][35] = 1;
+//   matrix[7][35] = 1;
+//   matrix[4][36] = 1;
+//   matrix[8][36] = 1;
+//   matrix[3][37] = 1;
+//   matrix[9][37] = 1;
+//   matrix[3][38] = 1;
+//   matrix[9][38] = 1;
+//   matrix[6][39] = 1;
+//   matrix[4][40] = 1;
+//   matrix[8][40] = 1;
+//   matrix[5][41] = 1;
+//   matrix[6][41] = 1;
+//   matrix[7][41] = 1;
+//   matrix[6][42] = 1;
+
+  while (1) {
+    commands(&delay);
+    logic(matrix, n, m);
+    draw(matrix, n, m);
     
-    update_play_field();
-    play_field();
-    matrix[5][25] = 1;
-    matrix[5][26] = 1;
-    matrix[6][25] = 1;
-    matrix[5][26] = 1;
-    matrix[5][35] = 1;
-    matrix[6][35] = 1;
-    matrix[7][35] = 1;
-    matrix[4][36] = 1;
-    matrix[8][36] = 1;
-    matrix[3][37] = 1;
-    matrix[9][37] = 1;
-    matrix[3][38] = 1;
-    matrix[9][38] = 1;
-    matrix[6][39] = 1;
-    matrix[4][40] = 1;
-    matrix[8][40] = 1;
-    matrix[5][41] = 1;
-    matrix[6][41] = 1;
-    matrix[7][41] = 1;
-    matrix[6][42] = 1;
     napms(delay);
-    
-    endwin();
 
-    return 0;
+  }
+
+  free(values);
+  free(matrix);
+
 }
-
-// Создание игрового поля
-void play_field() {
-    clear();
-    for (int y = 0; y < HEIGHT; y++) {
-        for (int x = 0; x < WIDTH; x++) {
-            mvaddch(y, x, grid[y][x] ? '0' : '1'); // grid - состояние поля из функции начального состояния клетки
-        }
-    }
-    refresh();
-}
-
-// Обновление игрового поля
-void update_play_field() {
-    for (int y = 0; y < HEIGHT; y++) {
-        for (int x = 0; x < WIDTH; x++) {
-            int neighbors = count_neighbors(y, x);
-            // Реализация логики правил игры
-        }
-    }
-
-    for (int y = 0; y < HEIGHT; y++) {
-        for (int x = 0; x < WIDTH; x++) {
-            // grid - состояние поля из функции начального состояния клетки
-            // new_grid - новое состояние поля
-            grid[y][x] = new_grid[y][x];
-        }
-    }
-}
-
 void logic(int **matrix, int n, int m) {
   int **new_matrix = (int **)malloc(n * sizeof(int *));
   int *values_new = calloc(m * n, sizeof(int));
   for (int i = 0; i < n; i++) {
-    new_matrix[i] = values_new + n * i;
+    new_matrix[i] = values_new + m * i;
   }
   for (int y = 0; y < n; y++) {
     for (int x = 0; x < m; x++) {
@@ -142,4 +127,58 @@ void draw(int **matrix, int n, int m) {
       }
     }
   }
+}
+
+void commands(int *delay) { //способ обработки клавиш в ncurses с регулировкой скорости
+    int ch = getch();
+
+    if (ch == 'A' || ch == 'a') {  // ускоряет программу
+        if (*delay > 60) {
+            *delay -= 50;
+        } else {
+            *delay = 50;
+        }
+    } else if (ch == 'Z' || ch == 'z') {  // замедляет программу
+        if (*delay < 60) {
+            *delay += 50;
+        } else {
+            *delay = 2000;
+        }
+    }
+    else if (ch == ' ')
+    {
+        endwin();
+        exit(0);   
+    }
+}
+
+
+
+
+void config(int **matrix, int n, int m) {
+    // Временное отключение ncurses для чтения из stdin
+    def_prog_mode();
+    endwin();
+
+    // Чтение конфигурации
+    for (int y = 0; y < n; y++) {
+        for (int x = 0; x < m; ) {
+            char c;
+            if (scanf("%c", &c) == 1) {
+                if (c == '0' || c == '1') {
+                    matrix[y][x] = c - '0';
+                    x++;
+                }
+                // Пропускаем символы перевода строки
+            } else {
+                // Если ввод закончился раньше времени
+                matrix[y][x] = 0;
+                x++;
+            }
+        }
+    }
+
+    // Возвращаем ncurses
+    reset_prog_mode();
+    refresh();
 }
