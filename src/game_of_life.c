@@ -21,9 +21,9 @@ int main() {
     cbreak();
     nodelay(stdscr, TRUE);
     start_color();
-    init_pair(1, COLOR_RED, COLOR_BLACK);
-    init_pair(2, COLOR_YELLOW, COLOR_BLACK);
-    init_pair(3, COLOR_GREEN, COLOR_BLACK);
+    init_pair(1, COLOR_RED, COLOR_RED);
+    init_pair(2, COLOR_YELLOW, COLOR_YELLOW);
+    init_pair(3, COLOR_MAGENTA, COLOR_MAGENTA);
 
     int n = HIGH, m = WIDTH, delay = DELAY, speed = SPEED, flag = 1;
     int **matrix = malloc(n * sizeof(int *));
@@ -99,20 +99,34 @@ void kill_res(int **matrix, int **new_matrix, int x, int y, int n, int m) {
 
 void draw(int **matrix, int n, int m, int speed) {
     clear();
-    if (speed > 1 && speed < 25) mvprintw(HIGH + 1, WIDTH / 2 - 5, "speed: %d", speed);
-    if (speed == 1) mvprintw(HIGH + 1, WIDTH / 2 - 5, "speed: min");
-    if (speed == 25) mvprintw(HIGH + 1, WIDTH / 2 - 5, "speed: max");
+    if (speed > 1 && speed < 25) mvprintw(HIGH + 3, WIDTH / 2 - 5, "speed: %d", speed);
+    if (speed == 1) mvprintw(HIGH + 3, WIDTH / 2 - 5, "speed: min");
+    if (speed == 25) mvprintw(HIGH + 3, WIDTH / 2 - 5, "speed: max");
 
     for (int y = 0; y < n; y++) {
         for (int x = 0; x < m; x++) {
             if (matrix[y][x] == 0) {
-                mvaddch(y, x, ' ');
+                mvaddch(y + 1, x + 1, ' ');
 
             } else {
-                if (speed < 10) mvaddch(y, x, ACS_DIAMOND | COLOR_PAIR(1));
-                if (speed >= 10 && speed < 20) mvaddch(y, x, ACS_DIAMOND | COLOR_PAIR(2));
-                if (speed >= 20) mvaddch(y, x, ACS_DIAMOND | COLOR_PAIR(3));
+                if (speed < 10) mvaddch(y + 1, x + 1, ACS_CKBOARD | COLOR_PAIR(1));
+                if (speed >= 10 && speed < 20) mvaddch(y, x, ACS_CKBOARD | COLOR_PAIR(2));
+                if (speed >= 20) mvaddch(y + 1, x + 1, ACS_CKBOARD | COLOR_PAIR(3));
             }
+        }
+    }
+    for (int i = 1; i <= n; i++) {
+        mvaddch(i, 0, ACS_VLINE);
+        mvaddch(i, WIDTH + 1, ACS_VLINE);
+    }
+    for (int i = 0; i <= m + 1; i++) {
+        if (i == 0 || i == WIDTH + 1) {
+            mvaddch(0, i, ACS_DIAMOND);
+            mvaddch(HIGH + 1, i, ACS_DIAMOND);
+
+        } else {
+            mvaddch(0, i, ACS_HLINE);
+            mvaddch(HIGH + 1, i, ACS_HLINE);
         }
     }
 }
@@ -133,7 +147,7 @@ void commands(int *delay, int *speed, int *flag) {
             *delay += 20;
             *speed -= 1;
         } else {
-            *delay = 500;
+            *delay = 490;
         }
     } else if (ch == ' ') {
         *flag = 0;
