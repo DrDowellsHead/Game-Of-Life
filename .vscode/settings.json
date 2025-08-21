@@ -1,0 +1,12 @@
+{
+    "editor.formatOnSave": true,
+    "[cpp]": {
+        "editor.defaultFormatter": "xaver.clang-format"
+    },
+
+    "[c]": {
+        "editor.defaultFormatter": "xaver.clang-format"
+    },
+
+    "C-Cpp.formatting": "Disabled"
+}
